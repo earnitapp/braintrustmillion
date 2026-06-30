@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Million Dollar Roadmap — BrainTrust</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#092F57;
+  --navy-deep:#06203C;
+  --coral:#EC6851;
+  --coral-light:#FCE3DC;
+  --coral-mid:#F4A090;
+  --ink:#1B2430;
+  --ink-soft:#5C6878;
+  --cream:#F7F8FA;
+  --paper:#FFFFFF;
+  --line:#DDE3EA;
+  --green:#2E7D52;
+  --green-bg:#E4F2EB;
+  --red:#A8403D;
+  --red-bg:#F7E8E6;
+  --amber:#B5703A;
+  --amber-bg:#FBEEE2;
+  --gold:#C9A227;
+  --gold-bg:#FBF2DC;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--cream);color:var(--ink);font-family:'Inter',sans-serif;-webkit-font-smoothing:antialiased;line-height:1.5;}
+.wrap{max-width:1060px;margin:0 auto;padding:0 24px 100px;}
+
+/* HEADER */
+header{padding:44px 0 36px;border-bottom:1px solid var(--line);margin-bottom:44px;}
+.bt-logo{height:38px;display:block;margin-bottom:20px;}
+.header-grid{display:grid;grid-template-columns:1fr auto;gap:20px;align-items:end;}
+.header-left h1{font-family:'Playfair Display',serif;font-size:clamp(28px,4vw,42px);font-weight:800;color:var(--navy);line-height:1.05;margin-bottom:8px;}
+.header-left p{font-size:15px;color:var(--ink-soft);max-width:520px;}
+.goal-box{background:var(--navy);border-radius:10px;padding:18px 22px;min-width:240px;}
+.goal-box label{display:block;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--coral-mid);margin-bottom:6px;}
+.goal-input-wrap{display:flex;align-items:center;gap:6px;}
+.goal-input-wrap span{font-size:22px;color:#fff;font-weight:700;}
+.goal-input-wrap input{background:transparent;border:none;border-bottom:2px solid var(--coral);color:#fff;font-family:'IBM Plex Mono',monospace;font-size:22px;font-weight:700;width:130px;outline:none;padding:2px 0;}
+.goal-input-wrap input::placeholder{color:rgba(255,255,255,0.3);}
+.goal-sub{display:flex;gap:16px;margin-top:10px;}
+.goal-sub label{font-size:11px;color:rgba(255,255,255,0.6);display:flex;align-items:center;gap:5px;cursor:pointer;}
+.goal-sub input[type=radio]{accent-color:var(--coral);}
+@media(max-width:680px){.header-grid{grid-template-columns:1fr;}.goal-box{min-width:0;}}
+
+/* EXPENSE STRIP */
+.expense-strip{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:14px 20px;display:flex;align-items:center;gap:20px;flex-wrap:wrap;margin-bottom:32px;}
+.expense-strip label{font-size:13px;font-weight:600;color:var(--ink);}
+.expense-strip input[type=range]{accent-color:var(--coral);width:180px;}
+.expense-strip .ep-val{font-family:'IBM Plex Mono',monospace;font-size:14px;font-weight:700;color:var(--coral);min-width:36px;}
+.expense-strip .ep-note{font-size:12px;color:var(--ink-soft);}
+
+/* STREAM CARDS */
+.streams-section h2{font-family:'Playfair Display',serif;font-size:20px;color:var(--navy);margin-bottom:6px;}
+.streams-section .sec-sub{font-size:13px;color:var(--ink-soft);margin-bottom:20px;}
+.stream-card{background:var(--paper);border:1.5px solid var(--line);border-radius:12px;margin-bottom:16px;overflow:hidden;transition:border-color .2s;}
+.stream-card.active{border-color:var(--navy);}
+.stream-header{display:flex;align-items:center;gap:14px;padding:16px 20px;cursor:pointer;user-select:none;}
+.stream-num{width:28px;height:28px;border-radius:50%;background:var(--navy);color:#fff;font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.stream-card.inactive .stream-num{background:var(--line);color:var(--ink-soft);}
+.stream-name-input{flex:1;border:none;outline:none;font-family:'Inter',sans-serif;font-size:15px;font-weight:600;color:var(--ink);background:transparent;}
+.stream-name-input::placeholder{color:var(--ink-soft);font-weight:400;}
+.stream-type-select{border:1px solid var(--line);border-radius:6px;background:var(--cream);color:var(--ink);font-family:'Inter',sans-serif;font-size:13px;padding:5px 10px;outline:none;cursor:pointer;}
+.stream-toggle{font-size:18px;color:var(--ink-soft);transition:transform .2s;padding:0 4px;}
+.stream-card.open .stream-toggle{transform:rotate(180deg);}
+.stream-body{display:none;padding:0 20px 20px;border-top:1px solid var(--line);}
+.stream-card.open .stream-body{display:block;}
+.fields-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;margin-top:16px;}
+.field{display:flex;flex-direction:column;gap:5px;}
+.field label{font-size:12px;font-weight:600;color:var(--ink-soft);letter-spacing:.02em;}
+.field-wrap{display:flex;align-items:stretch;border:1.5px solid var(--line);border-radius:7px;background:var(--paper);overflow:hidden;transition:border-color .15s;}
+.field-wrap:focus-within{border-color:var(--navy);}
+.field-wrap .pfx,.field-wrap .sfx{padding:0 10px;background:var(--cream);font-family:'IBM Plex Mono',monospace;font-size:13px;color:var(--ink-soft);display:flex;align-items:center;border-right:1px solid var(--line);}
+.field-wrap .sfx{border-right:none;border-left:1px solid var(--line);}
+.field-wrap input,.field-wrap select{flex:1;border:none;outline:none;background:transparent;font-family:'IBM Plex Mono',monospace;font-size:15px;font-weight:600;color:var(--ink);padding:10px 12px;width:100%;min-width:0;}
+.field-wrap select{font-size:13px;font-weight:500;cursor:pointer;}
+.field .hint{font-size:11px;color:var(--ink-soft);line-height:1.4;}
+.stream-results{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px;padding-top:16px;border-top:1px dashed var(--line);}
+.sres{background:var(--cream);border-radius:8px;padding:12px 14px;}
+.sres .sres-label{font-size:11px;color:var(--ink-soft);margin-bottom:4px;font-weight:500;}
+.sres .sres-val{font-family:'IBM Plex Mono',monospace;font-size:16px;font-weight:700;color:var(--navy);}
+.sres .sres-val.good{color:var(--green);}
+.sres .sres-val.warn{color:var(--amber);}
+.sres .sres-val.bad{color:var(--red);}
+.leverage-badge{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;padding:3px 9px;border-radius:20px;margin-top:6px;}
+.leverage-badge.high{background:var(--green-bg);color:var(--green);}
+.leverage-badge.mid{background:var(--gold-bg);color:var(--gold);}
+.leverage-badge.low{background:var(--red-bg);color:var(--red);}
+.add-stream-btn{border:2px dashed var(--line);background:transparent;border-radius:12px;padding:14px;width:100%;font-family:'Inter',sans-serif;font-size:14px;font-weight:600;color:var(--ink-soft);cursor:pointer;transition:all .15s;margin-bottom:32px;}
+.add-stream-btn:hover{border-color:var(--coral);color:var(--coral);}
+@media(max-width:560px){.stream-results{grid-template-columns:1fr 1fr;}}
+
+/* DASHBOARD */
+.dashboard{background:var(--navy);border-radius:16px;padding:32px;margin-bottom:32px;color:#fff;}
+.dash-title{font-family:'Playfair Display',serif;font-size:20px;font-weight:700;color:#fff;margin-bottom:24px;display:flex;align-items:center;gap:10px;}
+.dash-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:16px;margin-bottom:28px;}
+.dash-metric{background:rgba(255,255,255,.07);border-radius:10px;padding:16px;}
+.dash-metric .dm-label{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.55);margin-bottom:6px;font-family:'IBM Plex Mono',monospace;}
+.dash-metric .dm-val{font-family:'IBM Plex Mono',monospace;font-size:22px;font-weight:700;color:#fff;line-height:1.1;}
+.dash-metric .dm-sub{font-size:11px;color:rgba(255,255,255,.45);margin-top:4px;}
+.progress-section{margin-bottom:20px;}
+.progress-label{display:flex;justify-content:space-between;font-size:12px;color:rgba(255,255,255,.6);margin-bottom:6px;}
+.progress-track{height:12px;background:rgba(255,255,255,.12);border-radius:6px;overflow:hidden;}
+.progress-fill{height:100%;border-radius:6px;transition:width .6s cubic-bezier(.4,0,.2,1);}
+.progress-fill.revenue{background:var(--coral);}
+.progress-fill.profit{background:#4CAF82;}
+.progress-fill.hours{background:#F4C842;}
+
+/* INSIGHT BOX */
+.insight-box{border-radius:10px;padding:18px 20px;margin-top:20px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.06);}
+.insight-box p{font-size:13.5px;line-height:1.6;color:rgba(255,255,255,.85);}
+.insight-box strong{color:#fff;}
+
+/* STREAM BREAKDOWN BAR */
+.breakdown-section{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:24px;margin-bottom:32px;}
+.breakdown-section h3{font-family:'Playfair Display',serif;font-size:17px;color:var(--navy);margin-bottom:4px;}
+.bd-sub{font-size:12.5px;color:var(--ink-soft);margin-bottom:18px;}
+
+/* LIVE TABLE */
+.live-table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;margin-bottom:16px;}
+.live-table{width:100%;border-collapse:collapse;font-size:13px;}
+.live-table thead th{background:var(--navy);color:#fff;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.06em;text-transform:uppercase;padding:11px 14px;text-align:left;font-weight:600;}
+.live-table tbody td{padding:13px 14px;border-bottom:1px solid var(--line);vertical-align:top;}
+.live-table tbody tr:last-child td{border-bottom:none;}
+.live-table tbody tr:nth-child(even){background:#FAFBFC;}
+.live-table tbody tr.lt-empty-row td{text-align:center;color:var(--ink-soft);font-style:italic;padding:24px;border-bottom:none;}
+.lt-stream-name{font-weight:700;color:var(--ink);display:flex;align-items:center;gap:8px;}
+.lt-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0;}
+.lt-type{font-size:11px;color:var(--ink-soft);font-weight:400;display:block;margin-top:2px;}
+.lt-numbers{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--ink);line-height:1.7;}
+.lt-numbers span{display:block;}
+.lt-math{line-height:1.7;}
+.lt-math .lt-rev{font-family:'IBM Plex Mono',monospace;font-size:15px;font-weight:700;color:var(--navy);display:block;}
+.lt-math .lt-profit{font-size:12px;color:var(--green);display:block;font-family:'IBM Plex Mono',monospace;}
+.lt-math .lt-hrs{font-size:12px;color:var(--ink-soft);display:block;font-family:'IBM Plex Mono',monospace;}
+.lt-meaning{line-height:1.6;}
+.lt-dph{font-size:13px;font-weight:700;display:block;margin-bottom:4px;}
+.lt-dph.high{color:var(--green);}
+.lt-dph.mid{color:var(--amber);}
+.lt-dph.low{color:var(--red);}
+.lt-insight{font-size:12px;color:var(--ink-soft);display:block;line-height:1.5;}
+.lt-rate-tip{font-size:11.5px;color:var(--coral);display:block;margin-top:4px;font-weight:600;}
+.lt-badge{display:inline-flex;align-items:center;font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:12px;margin-top:4px;}
+.lt-badge.high{background:var(--green-bg);color:var(--green);}
+.lt-badge.mid{background:var(--gold-bg);color:var(--gold);}
+.lt-badge.low{background:var(--red-bg);color:var(--red);}
+.lt-badge.infinite{background:#E8F0FE;color:#1A56DB;}
+
+/* TOTAL ROW */
+.lt-total-row{background:var(--navy)!important;}
+.lt-total-row td{color:#fff;font-weight:700;padding:13px 14px;border-bottom:none;}
+.lt-total-row .lt-rev{color:var(--coral)!important;}
+.lt-total-row .lt-profit{color:#4CAF82!important;}
+
+/* VERDICT BANNER */
+.verdict-banner{display:flex;align-items:flex-start;gap:14px;border-radius:10px;padding:16px 18px;margin-bottom:14px;border:1px solid transparent;}
+.verdict-banner.green{background:var(--green-bg);border-color:#CDE3D3;}
+.verdict-banner.amber{background:var(--amber-bg);border-color:#EBD9A0;}
+.verdict-banner.red{background:var(--red-bg);border-color:#E5C2C0;}
+.verdict-icon{font-size:22px;flex-shrink:0;margin-top:1px;}
+.verdict-title{font-size:14px;font-weight:700;margin-bottom:4px;}
+.verdict-banner.green .verdict-title{color:var(--green);}
+.verdict-banner.amber .verdict-title{color:var(--amber);}
+.verdict-banner.red .verdict-title{color:var(--red);}
+.verdict-body{font-size:13px;color:var(--ink);line-height:1.55;}
+
+/* COMPARISON CALLOUT */
+.comparison-callout{background:var(--coral-light);border:1px solid var(--coral-mid);border-radius:10px;padding:15px 18px;}
+.comparison-callout p{font-size:13px;color:var(--ink);line-height:1.6;}
+.comparison-callout strong{color:var(--navy);}
+
+.breakdown-empty{font-size:13px;color:var(--ink-soft);font-style:italic;text-align:center;padding:20px 0;}
+
+/* SAVE */
+.save-section{margin-top:40px;padding-top:32px;border-top:1px solid var(--line);}
+.save-section h3{font-family:'Playfair Display',serif;font-size:17px;color:var(--navy);margin-bottom:6px;}
+.save-section p{font-size:13px;color:var(--ink-soft);margin-bottom:16px;}
+.save-actions{display:flex;gap:12px;flex-wrap:wrap;}
+.save-btn{display:flex;align-items:center;gap:8px;padding:12px 20px;border-radius:8px;font-family:'Inter',sans-serif;font-size:13.5px;font-weight:700;cursor:pointer;border:none;transition:all .15s;}
+.save-btn.primary{background:var(--navy);color:#fff;}
+.save-btn.primary:hover{background:var(--navy-deep);}
+.save-btn.secondary{background:#fff;color:var(--navy);border:1.5px solid var(--navy);}
+.save-btn.secondary:hover{background:var(--cream);}
+.save-hint{font-size:12px;color:var(--ink-soft);margin-top:10px;}
+
+/* PRINT */
+@media print{
+  .streams-section,.add-stream-btn,.save-section,.expense-strip{display:none!important;}
+  .print-summary{display:block!important;}
+}
+.print-summary{display:none;}
+
+footer{margin-top:48px;padding-top:20px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;}
+footer span{font-size:11.5px;color:var(--ink-soft);font-family:'IBM Plex Mono',monospace;}
+.reset-btn{background:none;border:1px solid var(--line);color:var(--ink-soft);font-family:'Inter',sans-serif;font-size:12px;font-weight:600;padding:8px 14px;border-radius:6px;cursor:pointer;transition:all .15s;}
+.reset-btn:hover{border-color:var(--red);color:var(--red);}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <img src="data:image/png;base64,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" alt="BrainTrust" class="bt-logo">
+  <div class="header-grid">
+    <div class="header-left">
+      <h1>Million Dollar Roadmap</h1>
+      <p>Map every income stream you have — service, platform, group, passive — and see exactly what combination gets you to your goal, what it costs in hours, and which lever is smartest to pull.</p>
+    </div>
+    <div class="goal-box">
+      <label for="goalAmt">What is your income goal?</label>
+      <div class="goal-input-wrap">
+        <span>$</span>
+        <input type="number" id="goalAmt" placeholder="1,000,000" inputmode="decimal">
+      </div>
+      <div class="goal-sub">
+        <label><input type="radio" name="goalType" value="revenue" checked> Total Revenue</label>
+        <label><input type="radio" name="goalType" value="profit"> Take-Home Profit</label>
+      </div>
+      <div id="goalFeedback" style="margin-top:10px;font-size:12px;color:rgba(255,255,255,0.65);line-height:1.5;min-height:18px;"></div>
+    </div>
+  </div>
+</header>
+
+<div class="expense-strip">
+  <div style="display:flex;flex-direction:column;gap:4px;flex:1;min-width:280px;">
+    <label for="expPct" style="font-size:13px;font-weight:700;color:var(--ink);">What % of your revenue goes to expenses?</label>
+    <span style="font-size:12px;color:var(--ink-soft);">Drag to set — the dashboard instantly shows how much you actually keep after expenses. You can override this per stream below.</span>
+  </div>
+  <div style="display:flex;align-items:center;gap:12px;flex-shrink:0;">
+    <input type="range" id="expPct" min="0" max="80" value="25" step="5">
+    <div style="text-align:center;">
+      <span class="ep-val" id="expPctVal">25%</span>
+      <div style="font-size:10px;color:var(--ink-soft);font-family:'IBM Plex Mono',monospace;" id="expKeepLabel">you keep 75¢ of every $1</div>
+    </div>
+  </div>
+</div>
+
+<div class="dashboard" id="dashboard">
+  <div class="dash-title">📊 Your Roadmap Dashboard</div>
+  <div class="dash-grid">
+    <div class="dash-metric"><div class="dm-label">Total Revenue</div><div class="dm-val" id="dTotalRev">—</div><div class="dm-sub">across all streams</div></div>
+    <div class="dash-metric"><div class="dm-label">Total Profit</div><div class="dm-val" id="dTotalProfit">—</div><div class="dm-sub">what you keep</div></div>
+    <div class="dash-metric"><div class="dm-label">Hours / Year</div><div class="dm-val" id="dTotalHrs">—</div><div class="dm-sub">your real time cost</div></div>
+    <div class="dash-metric"><div class="dm-label">Avg $/Hour</div><div class="dm-val" id="dDollarPerHr">—</div><div class="dm-sub">blended across streams</div></div>
+    <div class="dash-metric"><div class="dm-label">Gap to Goal</div><div class="dm-val" id="dGap">—</div><div class="dm-sub" id="dGapSub">fill in your numbers</div></div>
+  </div>
+
+  <div class="progress-section">
+    <div class="progress-label"><span>Revenue progress to goal</span><span id="pRevLabel">0%</span></div>
+    <div class="progress-track"><div class="progress-fill revenue" id="pRevFill" style="width:0%"></div></div>
+  </div>
+  <div class="progress-section">
+    <div class="progress-label"><span>Profit progress to goal</span><span id="pProfLabel">0%</span></div>
+    <div class="progress-track"><div class="progress-fill profit" id="pProfFill" style="width:0%"></div></div>
+  </div>
+  <div class="progress-section" id="hrsProgressWrap">
+    <div class="progress-label"><span>Hours used of 2,000/yr working capacity</span><span id="pHrsLabel">0%</span></div>
+    <div class="progress-track"><div class="progress-fill hours" id="pHrsFill" style="width:0%"></div></div>
+  </div>
+
+  <div class="insight-box"><p id="insightText">Add your income streams below and your personalized roadmap will appear here.</p></div>
+</div>
+
+<div class="breakdown-section">
+  <h3>Stream Breakdown</h3>
+  <p class="bd-sub">Fills in automatically as you enter your numbers below.</p>
+  <div class="live-table-wrap">
+    <table class="live-table" id="liveTable">
+      <thead>
+        <tr>
+          <th>Stream</th>
+          <th>Your Numbers</th>
+          <th>The Math</th>
+          <th>What It Means</th>
+        </tr>
+      </thead>
+      <tbody id="liveTableBody">
+        <tr class="lt-empty-row"><td colspan="4">Add your income streams below — this table fills in automatically.</td></tr>
+      </tbody>
+      <tfoot id="liveTableFoot" style="display:none">
+        <tr class="lt-total-row">
+          <td><strong>TOTAL</strong></td>
+          <td id="ftNumbers">—</td>
+          <td id="ftMath">—</td>
+          <td id="ftMeaning">—</td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+  <div class="verdict-banner" id="verdictBanner" style="display:none">
+    <span class="verdict-icon" id="verdictIcon"></span>
+    <div>
+      <div class="verdict-title" id="verdictTitle"></div>
+      <div class="verdict-body" id="verdictBody"></div>
+    </div>
+  </div>
+  <div class="comparison-callout" id="comparisonCallout" style="display:none">
+    <p id="comparisonText"></p>
+  </div>
+</div>
+
+<div class="streams-section">
+  <h2>Your Income Streams</h2>
+  <p class="sec-sub">Add up to 5 streams. Name each one and pick its type — the right input fields will appear automatically.</p>
+  <div id="streamCards"></div>
+  <button class="add-stream-btn" id="addStreamBtn">+ Add another income stream</button>
+</div>
+
+<div class="save-section">
+  <h3>Save Your Roadmap</h3>
+  <p>Your numbers only live in this tab — save before you close.</p>
+  <div class="save-actions">
+    <button class="save-btn primary" id="printBtn">🖨 Save as PDF / Print</button>
+    <button class="save-btn secondary" id="emailBtn">✉ Email My Roadmap</button>
+  </div>
+  <p class="save-hint">For PDF: choose "Save as PDF" in the print dialog instead of a printer.</p>
+</div>
+
+<div class="print-summary" id="printSummary"></div>
+
+<footer>
+  <span>BRAINTRUST™ · MILLION DOLLAR ROADMAP · OURBRAINTRUST.ORG</span>
+  <button class="reset-btn" id="resetBtn">Clear all</button>
+</footer>
+
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const fmtM = n => isFinite(n) && n>0 ? '$'+Math.round(n).toLocaleString('en-US') : '—';
+const fmtH = n => isFinite(n) && n>0 ? Math.round(n).toLocaleString('en-US')+' hrs' : '—';
+const fmtP = n => isFinite(n) ? Math.round(n)+'%' : '—';
+const clamp = (v,a,b) => Math.max(a,Math.min(b,v));
+
+const STREAM_TYPES = {
+  service:    { label:'Service / Consulting',    color:'#092F57', fields:['rateType','rate','deliveryHrs','unitsPerYear','expPct'] },
+  platform:   { label:'Platform / Commission',   color:'#EC6851', fields:['avgCommission','transPerYear','mktHrsPerMonth','expPct'] },
+  group:      { label:'Group / Cohort / Retreat', color:'#2E7D52', fields:['pricePerSeat','seatsPerCohort','cohortsPerYear','prepHrsPerCohort','expPct'] },
+  passive:    { label:'Passive / Residual',       color:'#B5703A', fields:['monthlyIncome','maintHrsPerMonth','expPct'] },
+  product:    { label:'Product / Digital',        color:'#5B4FCF', fields:['pricePerUnit','unitsPerYear','fulfillHrsPerUnit','expPct'] },
+};
+
+let streams = [];
+let streamCount = 0;
+
+function createStream(){
+  if(streams.length >= 5) return;
+  const id = ++streamCount;
+  const colors = Object.values(STREAM_TYPES).map(t=>t.color);
+  const color = colors[(streams.length) % colors.length];
+  const stream = { id, name:'', type:'service', vals:{}, expPct: null, color };
+  streams.push(stream);
+  renderStreamCard(stream);
+  recalc();
+  if(streams.length >= 5) $('addStreamBtn').style.display='none';
+}
+
+function renderStreamCard(stream){
+  const card = document.createElement('div');
+  card.className = 'stream-card active open';
+  card.id = 'card-'+stream.id;
+  card.innerHTML = `
+    <div class="stream-header">
+      <div class="stream-num" style="background:${stream.color}">${streams.indexOf(stream)+1}</div>
+      <input class="stream-name-input" type="text" placeholder="Name this stream (e.g. Event Planning, Platform Commissions, Group Coaching)" value="${stream.name}" data-sid="${stream.id}" onchange="updateStreamName(${stream.id},this.value);recalc();" oninput="updateStreamName(${stream.id},this.value);recalc();">
+      <select class="stream-type-select" data-sid="${stream.id}" onchange="updateStreamType(${stream.id},this.value);">
+        ${Object.entries(STREAM_TYPES).map(([k,v])=>`<option value="${k}" ${k===stream.type?'selected':''}>${v.label}</option>`).join('')}
+      </select>
+      <span class="stream-toggle" onclick="toggleCard(${stream.id})">▾</span>
+    </div>
+    <div class="stream-body" id="body-${stream.id}">
+      <div class="fields-grid" id="fields-${stream.id}"></div>
+      <div class="stream-results" id="results-${stream.id}">
+        <div class="sres"><div class="sres-label">Annual Revenue</div><div class="sres-val" id="srev-${stream.id}">—</div></div>
+        <div class="sres"><div class="sres-label">What You Keep</div><div class="sres-val" id="skeep-${stream.id}">—</div></div>
+        <div class="sres"><div class="sres-label">Hrs / Year</div><div class="sres-val" id="shrs-${stream.id}">—</div><div id="slev-${stream.id}"></div></div>
+      </div>
+    </div>
+  `;
+  $('streamCards').appendChild(card);
+  renderFields(stream);
+}
+
+function renderFields(stream){
+  const container = $('fields-'+stream.id);
+  container.innerHTML = '';
+
+  const fieldDefs = {
+    rateType:{ label:'Pricing type', type:'select', opts:[['hourly','Per hour'],['project','Per project/client'],['retainer','Monthly retainer']] },
+    rate:{ label:'Rate ($)', pfx:'$', ph:'250' },
+    deliveryHrs:{ label:'Hours to deliver 1 unit', sfx:'hrs', ph:'4' },
+    unitsPerYear:{ label:'Units / clients per year', ph:'30' },
+    avgCommission:{ label:'Avg commission per transaction ($)', pfx:'$', ph:'2500' },
+    transPerYear:{ label:'Transactions per year', ph:'40' },
+    mktHrsPerMonth:{ label:'Marketing hrs / month', sfx:'hrs/mo', ph:'20', hint:'Hours YOU spend on marketing — not delivery time' },
+    pricePerSeat:{ label:'Price per seat ($)', pfx:'$', ph:'1997' },
+    seatsPerCohort:{ label:'Seats per cohort', ph:'10' },
+    cohortsPerYear:{ label:'Cohorts per year', ph:'3' },
+    prepHrsPerCohort:{ label:'Prep + delivery hrs per cohort', sfx:'hrs', ph:'40' },
+    monthlyIncome:{ label:'Monthly income ($)', pfx:'$', ph:'2000' },
+    maintHrsPerMonth:{ label:'Maintenance hrs / month', sfx:'hrs/mo', ph:'5' },
+    pricePerUnit:{ label:'Price per unit ($)', pfx:'$', ph:'97' },
+    unitsPerYearP:{ label:'Units sold per year', ph:'500' },
+    fulfillHrsPerUnit:{ label:'Fulfillment hrs per unit', sfx:'hrs', ph:'0.1' },
+    expPct:{ label:'Expense rate for this stream', sfx:'%', ph:'25', hint:'Leave blank to use the global rate above' },
+  };
+
+  const activeFields = STREAM_TYPES[stream.type].fields;
+
+  activeFields.forEach(key => {
+    const def = fieldDefs[key];
+    if(!def) return;
+    const div = document.createElement('div');
+    div.className = 'field';
+    const actualKey = key === 'unitsPerYearP' ? 'unitsPerYear' : key;
+    const savedVal = stream.vals[actualKey] ?? '';
+
+    if(def.type === 'select'){
+      div.innerHTML = `<label>${def.label}</label>
+        <div class="field-wrap">
+          <select onchange="updateVal(${stream.id},'${actualKey}',this.value)">
+            ${def.opts.map(([v,l])=>`<option value="${v}" ${v===savedVal?'selected':''}>${l}</option>`).join('')}
+          </select>
+        </div>`;
+    } else {
+      div.innerHTML = `<label>${def.label}</label>
+        <div class="field-wrap">
+          ${def.pfx ? `<span class="pfx">${def.pfx}</span>` : ''}
+          <input type="number" inputmode="decimal" placeholder="${def.ph}" value="${savedVal}"
+            oninput="updateVal(${stream.id},'${actualKey}',this.value)">
+          ${def.sfx ? `<span class="sfx">${def.sfx}</span>` : ''}
+        </div>
+        ${def.hint ? `<span class="hint">${def.hint}</span>` : ''}`;
+    }
+    container.appendChild(div);
+  });
+}
+
+function updateStreamName(id, val){ const s=streams.find(s=>s.id===id); if(s) s.name=val; }
+function updateStreamType(id, val){
+  const s=streams.find(s=>s.id===id);
+  if(!s) return;
+  s.type=val; s.vals={};
+  renderFields(s); recalc();
+}
+function updateVal(id, key, val){
+  const s=streams.find(s=>s.id===id);
+  if(s){ s.vals[key]=parseFloat(val)||0; recalc(); }
+}
+function toggleCard(id){
+  const card=$('card-'+id);
+  card.classList.toggle('open');
+}
+
+function calcStream(s, globalExpPct){
+  const v = s.vals;
+  const exp = (v.expPct != null && v.expPct > 0) ? v.expPct/100 : globalExpPct/100;
+  let rev=0, hrs=0;
+
+  if(s.type==='service'){
+    const rt = v.rateType||'hourly';
+    const rate = v.rate||0;
+    const units = v.unitsPerYear||0;
+    const dHrs = v.deliveryHrs||0;
+    if(rt==='hourly'){ rev = rate*dHrs*units; hrs = dHrs*units; }
+    else if(rt==='project'){ rev = rate*units; hrs = dHrs*units; }
+    else if(rt==='retainer'){ rev = rate*12*units; hrs = dHrs*12*units; }
+  }
+  else if(s.type==='platform'){
+    rev = (v.avgCommission||0)*(v.transPerYear||0);
+    hrs = (v.mktHrsPerMonth||0)*12;
+  }
+  else if(s.type==='group'){
+    rev = (v.pricePerSeat||0)*(v.seatsPerCohort||0)*(v.cohortsPerYear||0);
+    hrs = (v.prepHrsPerCohort||0)*(v.cohortsPerYear||0);
+  }
+  else if(s.type==='passive'){
+    rev = (v.monthlyIncome||0)*12;
+    hrs = (v.maintHrsPerMonth||0)*12;
+  }
+  else if(s.type==='product'){
+    rev = (v.pricePerUnit||0)*(v.unitsPerYear||0);
+    hrs = (v.fulfillHrsPerUnit||0)*(v.unitsPerYear||0);
+  }
+
+  const profit = rev*(1-exp);
+  const dolPerHr = hrs > 0 ? rev/hrs : Infinity;
+  return { rev, profit, hrs, dolPerHr, exp };
+}
+
+function recalc(){
+  const goalAmt = parseFloat($('goalAmt').value)||0;
+  const goalType = document.querySelector('input[name="goalType"]:checked')?.value||'revenue';
+  const globalExp = parseFloat($('expPct').value)||25;
+  $('expPctVal').textContent = globalExp+'%';
+  const keepCents = Math.round((100-globalExp));
+  $('expKeepLabel').textContent = 'you keep ' + keepCents + '¢ of every $1';
+
+  let totalRev=0, totalProfit=0, totalHrs=0;
+  const streamResults = [];
+
+  streams.forEach(s => {
+    const r = calcStream(s, globalExp);
+    totalRev += r.rev;
+    totalProfit += r.profit;
+    totalHrs += r.hrs;
+    streamResults.push({ s, ...r });
+
+    // Update per-stream results
+    $('srev-'+s.id).textContent = fmtM(r.rev);
+    $('skeep-'+s.id).textContent = fmtM(r.profit);
+    $('shrs-'+s.id).textContent = fmtH(r.hrs);
+
+    const levEl = $('slev-'+s.id);
+    if(r.rev > 0){
+      let lev, cls;
+      if(r.dolPerHr === Infinity){ lev='∞ Leverage'; cls='high'; }
+      else if(r.dolPerHr > 500){ lev='High Leverage'; cls='high'; }
+      else if(r.dolPerHr > 150){ lev='Mid Leverage'; cls='mid'; }
+      else { lev='Time Intensive'; cls='low'; }
+      levEl.innerHTML = `<span class="leverage-badge ${cls}">${lev}</span>`;
+    } else { levEl.innerHTML=''; }
+  });
+
+  // Dashboard
+  $('dTotalRev').textContent = fmtM(totalRev);
+  $('dTotalProfit').textContent = fmtM(totalProfit);
+  $('dTotalHrs').textContent = fmtH(totalHrs);
+  const blended = totalHrs > 0 ? totalRev/totalHrs : 0;
+  $('dDollarPerHr').textContent = blended > 0 ? '$'+Math.round(blended)+'/hr' : '—';
+
+  // Progress bars
+  const revPct = goalAmt > 0 ? clamp(totalRev/goalAmt*100,0,100) : 0;
+  const profPct = goalAmt > 0 ? clamp(totalProfit/goalAmt*100,0,100) : 0;
+  const hrsPct = clamp(totalHrs/2000*100,0,100);
+  $('pRevFill').style.width = revPct+'%';
+  $('pProfFill').style.width = profPct+'%';
+  $('pHrsFill').style.width = hrsPct+'%';
+  $('pRevLabel').textContent = fmtP(revPct);
+  $('pProfLabel').textContent = fmtP(profPct);
+  $('pHrsLabel').textContent = fmtP(hrsPct);
+
+  // Gap
+  const compareVal = goalType==='profit' ? totalProfit : totalRev;
+  const gap = goalAmt > 0 ? goalAmt - compareVal : 0;
+  const gapEl = $('dGap');
+  const gapSubEl = $('dGapSub');
+  if(goalAmt > 0 && totalRev > 0){
+    if(gap <= 0){
+      gapEl.textContent = '✓ Goal Met';
+      gapEl.style.color = '#4CAF82';
+      gapSubEl.textContent = goalType==='profit' ? 'on profit' : 'on revenue';
+    } else {
+      gapEl.textContent = fmtM(gap);
+      gapEl.style.color = '#EC6851';
+      gapSubEl.textContent = 'still needed to hit goal';
+    }
+  } else {
+    gapEl.textContent = '—';
+    gapEl.style.color = '#fff';
+    gapSubEl.textContent = 'fill in your numbers';
+  }
+
+  // Goal box feedback
+  const goalFb = $('goalFeedback');
+  if(goalFb){
+    if(!goalAmt){
+      goalFb.textContent = 'Enter your target above — the dashboard tracks how close your streams get you.';
+    } else if(totalRev === 0){
+      goalFb.textContent = 'Add your income streams below to see your progress toward $' + Math.round(goalAmt).toLocaleString('en-US') + '.';
+    } else if(gap <= 0){
+      goalFb.innerHTML = '\u2713 You have hit your target across your current streams.';
+    } else {
+      const pctDone = Math.round(compareVal/goalAmt*100);
+      goalFb.textContent = pctDone + '% of the way there — $' + Math.round(gap).toLocaleString('en-US') + ' still to go.';
+    }
+  }
+
+  // Insight
+  buildInsight(streamResults, totalRev, totalProfit, totalHrs, goalAmt, goalType, gap, blended);
+
+  // Breakdown bars
+  buildBreakdown(streamResults, totalRev, totalHrs, totalProfit, goalAmt);
+}
+
+function buildInsight(results, totalRev, totalProfit, totalHrs, goalAmt, goalType, gap, blended){
+  const el = $('insightText');
+  if(results.length === 0 || totalRev === 0){
+    el.innerHTML = 'Add your income streams below and your personalized roadmap will appear here.';
+    return;
+  }
+
+  const parts = [];
+
+  // Best lever
+  const sorted = [...results].filter(r=>r.rev>0).sort((a,b)=>b.dolPerHr-a.dolPerHr);
+  if(sorted.length > 0){
+    const best = sorted[0];
+    const bestName = best.s.name || STREAM_TYPES[best.s.type].label;
+    const dolHrStr = best.dolPerHr === Infinity ? 'pure leverage — no hours required' : '$'+Math.round(best.dolPerHr)+'/hr';
+    parts.push(`<strong>${bestName}</strong> is your highest-leverage stream at <strong>${dolHrStr}</strong>.`);
+  }
+
+  // Hours load
+  if(totalHrs > 0){
+    if(totalHrs > 2000) parts.push(`You are currently at <strong>${Math.round(totalHrs)} hours/year</strong> — over a full working capacity of 2,000 hrs. Something needs to be automated, delegated, or cut.`);
+    else if(totalHrs > 1500) parts.push(`At <strong>${Math.round(totalHrs)} hrs/year</strong> you have some room but not much. Protect your capacity before adding volume.`);
+    else parts.push(`At <strong>${Math.round(totalHrs)} hrs/year</strong> you have real capacity headroom — this is a good position to scale from.`);
+  }
+
+  // Gap advice
+  if(goalAmt > 0 && gap > 0 && sorted.length > 0){
+    const best = sorted[0];
+    const bestName = best.s.name || STREAM_TYPES[best.s.type].label;
+    if(best.dolPerHr === Infinity){
+      parts.push(`To close the <strong>${fmtM(gap)} gap</strong>, your highest-leverage move is growing <strong>${bestName}</strong> — it costs you zero additional hours.`);
+    } else {
+      const hrsNeeded = Math.round(gap / best.dolPerHr);
+      parts.push(`To close the <strong>${fmtM(gap)} gap</strong> through your best stream, you'd need roughly <strong>${hrsNeeded} more hours</strong> of work in <strong>${bestName}</strong>.`);
+    }
+  } else if(goalAmt > 0 && gap <= 0){
+    parts.push(`<strong>Your goal is already covered by your current streams.</strong> The question now is which streams to grow and which to let go.`);
+  }
+
+  el.innerHTML = parts.join(' ');
+}
+
+function buildBreakdown(results, totalRev, totalHrs, totalProfit, goalAmt){
+  const tbody = $('liveTableBody');
+  const tfoot = $('liveTableFoot');
+  const verdictEl = $('verdictBanner');
+  const compEl = $('comparisonCallout');
+
+  const activeResults = results.filter(r => r.rev > 0);
+
+  if(activeResults.length === 0){
+    tbody.innerHTML = '<tr class="lt-empty-row"><td colspan="4">Add your income streams below — this table fills in automatically.</td></tr>';
+    tfoot.style.display = 'none';
+    verdictEl.style.display = 'none';
+    compEl.style.display = 'none';
+    return;
+  }
+
+  // Sort by revenue descending for display
+  const sorted = [...activeResults].sort((a,b) => b.rev - a.rev);
+
+  tbody.innerHTML = sorted.map(r => {
+    const name = r.s.name || STREAM_TYPES[r.s.type].label;
+    const typeLabel = STREAM_TYPES[r.s.type].label;
+    const dolHr = r.dolPerHr;
+    const isInfinite = dolHr === Infinity;
+    const levClass = isInfinite ? 'infinite' : dolHr > 500 ? 'high' : dolHr > 150 ? 'mid' : 'low';
+    const levLabel = isInfinite ? '∞ Leverage — no hours required' : dolHr > 500 ? 'High Leverage' : dolHr > 150 ? 'Mid Leverage' : 'Time Intensive';
+
+    // Build "Your Numbers" column
+    let numbersHTML = '';
+    const v = r.s.vals;
+    if(r.s.type === 'service'){
+      const rt = v.rateType||'hourly';
+      if(rt==='hourly') numbersHTML = `<span>$${fmtNum(v.rate||0)}/hr</span><span>${fmtNum(v.deliveryHrs||0)} hrs/unit</span><span>${fmtNum(v.unitsPerYear||0)} units/yr</span>`;
+      else if(rt==='project') numbersHTML = `<span>$${fmtNum(v.rate||0)}/project</span><span>${fmtNum(v.deliveryHrs||0)} hrs to deliver</span><span>${fmtNum(v.unitsPerYear||0)} clients/yr</span>`;
+      else numbersHTML = `<span>$${fmtNum(v.rate||0)}/mo retainer</span><span>${fmtNum(v.unitsPerYear||0)} clients</span><span>${fmtNum(v.deliveryHrs||0)} hrs/mo each</span>`;
+    } else if(r.s.type === 'platform'){
+      numbersHTML = `<span>$${fmtNum(v.avgCommission||0)} avg commission</span><span>${fmtNum(v.transPerYear||0)} transactions/yr</span><span>${fmtNum(v.mktHrsPerMonth||0)} mkt hrs/mo</span>`;
+    } else if(r.s.type === 'group'){
+      numbersHTML = `<span>$${fmtNum(v.pricePerSeat||0)}/seat</span><span>${fmtNum(v.seatsPerCohort||0)} seats × ${fmtNum(v.cohortsPerYear||0)} cohorts</span><span>${fmtNum(v.prepHrsPerCohort||0)} hrs/cohort</span>`;
+    } else if(r.s.type === 'passive'){
+      numbersHTML = `<span>$${fmtNum(v.monthlyIncome||0)}/mo</span><span>${fmtNum(v.maintHrsPerMonth||0)} maint hrs/mo</span>`;
+    } else if(r.s.type === 'product'){
+      numbersHTML = `<span>$${fmtNum(v.pricePerUnit||0)}/unit</span><span>${fmtNum(v.unitsPerYear||0)} units/yr</span><span>${fmtNum(v.fulfillHrsPerUnit||0)} hrs/unit</span>`;
+    }
+
+    // Rate tip for time-intensive service streams
+    let rateTip = '';
+    if(r.s.type === 'service' && !isInfinite && dolHr < 200 && r.rev > 0){
+      const targetRate = Math.round((v.rate||0) * 1.5 / 5) * 5;
+      const newRev = r.s.type === 'service' ?
+        (v.rateType==='hourly' ? targetRate*(v.deliveryHrs||0)*(v.unitsPerYear||0) :
+         v.rateType==='project' ? targetRate*(v.unitsPerYear||0) :
+         targetRate*12*(v.unitsPerYear||0)) : 0;
+      if(targetRate > (v.rate||0)){
+        rateTip = `<span class="lt-rate-tip">↑ Raise to $${fmtNum(targetRate)} → ${fmtM(newRev)}/yr in same hours</span>`;
+      }
+    }
+
+    return `<tr>
+      <td>
+        <div class="lt-stream-name">
+          <span class="lt-dot" style="background:${r.s.color}"></span>
+          ${name}
+        </div>
+        <span class="lt-type">${typeLabel}</span>
+      </td>
+      <td><div class="lt-numbers">${numbersHTML}</div></td>
+      <td>
+        <div class="lt-math">
+          <span class="lt-rev">${fmtM(r.rev)}</span>
+          <span class="lt-profit">Keep: ${fmtM(r.profit)}</span>
+          <span class="lt-hrs">${isInfinite ? '0 hrs required' : fmtH(r.hrs)+'/yr'}</span>
+        </div>
+      </td>
+      <td>
+        <div class="lt-meaning">
+          <span class="lt-dph ${levClass}">${isInfinite ? 'Pure leverage — zero delivery hours' : '$'+Math.round(dolHr)+'/hr of your time'}</span>
+          <span class="lt-badge ${levClass}">${levLabel}</span>
+          ${rateTip}
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+
+  // Total row
+  tfoot.style.display = '';
+  $('ftNumbers').innerHTML = `${activeResults.length} stream${activeResults.length>1?'s':''}`;
+  $('ftMath').innerHTML = `<span class="lt-rev">${fmtM(totalRev)} revenue</span><span class="lt-profit">Keep: ${fmtM(totalProfit)}</span><span class="lt-hrs">${fmtH(totalHrs)}/yr total</span>`;
+  const blended = totalHrs > 0 ? Math.round(totalRev/totalHrs) : null;
+  $('ftMeaning').innerHTML = blended ? `$${blended}/hr blended` : 'No direct hours required';
+
+  // Verdict banner
+  verdictEl.style.display = 'flex';
+  const CAPACITY = 2000;
+  if(totalHrs === 0 && totalRev > 0){
+    verdictEl.className = 'verdict-banner green';
+    $('verdictIcon').textContent = '✓';
+    $('verdictTitle').textContent = 'Fully leveraged — no direct hours required';
+    $('verdictBody').textContent = 'All of your current revenue comes from streams that do not require your time to deliver. This is the ultimate position — your income does not depend on how many hours you work.';
+  } else if(totalHrs <= 1200){
+    verdictEl.className = 'verdict-banner green';
+    $('verdictIcon').textContent = '✓';
+    $('verdictTitle').textContent = 'Sustainable — you have real room to grow';
+    $('verdictBody').textContent = `At ${Math.round(totalHrs)} hours/year you are well inside a healthy working capacity of ${CAPACITY} hrs. You have ${Math.round(CAPACITY-totalHrs)} hours of headroom to add volume, a new stream, or just protect your time.`;
+  } else if(totalHrs <= 1800){
+    verdictEl.className = 'verdict-banner amber';
+    $('verdictIcon').textContent = '⚠';
+    $('verdictTitle').textContent = 'Getting full — watch your capacity';
+    $('verdictBody').textContent = `At ${Math.round(totalHrs)} hours/year you have ${Math.round(CAPACITY-totalHrs)} hours left before you hit full capacity. Before adding more clients or streams, consider raising rates on your lower-leverage work to earn more in the hours you already have.`;
+  } else {
+    verdictEl.className = 'verdict-banner red';
+    $('verdictIcon').textContent = '✕';
+    $('verdictTitle').textContent = 'Over capacity — something needs to change';
+    $('verdictBody').textContent = `At ${Math.round(totalHrs)} hours/year you are ${Math.round(totalHrs-CAPACITY)} hours over a full working capacity. You cannot add your way to the goal — you need to raise prices on your lowest-leverage stream or cut it entirely to free up time for the streams that earn more per hour.`;
+  }
+
+  // Comparison callout — only if 2+ streams with different leverage
+  compEl.style.display = 'none';
+  if(activeResults.length >= 2){
+    const finite = activeResults.filter(r => r.dolPerHr !== Infinity && r.hrs > 0);
+    const infinite = activeResults.filter(r => r.dolPerHr === Infinity);
+    const sortedByDph = [...finite].sort((a,b) => b.dolPerHr - a.dolPerHr);
+    
+    if(infinite.length > 0 && finite.length > 0){
+      const bestInf = infinite[0];
+      const worstFin = sortedByDph[sortedByDph.length-1];
+      const infName = bestInf.s.name || STREAM_TYPES[bestInf.s.type].label;
+      const wrstName = worstFin.s.name || STREAM_TYPES[worstFin.s.type].label;
+      compEl.style.display = 'block';
+      $('comparisonText').innerHTML = `💡 <strong>${infName}</strong> requires zero delivery hours — it earns money whether you work or not. <strong>${wrstName}</strong> costs you ${fmtH(worstFin.hrs)} of direct time per year at $${Math.round(worstFin.dolPerHr)}/hr. Every hour you shift from growing <strong>${wrstName}</strong> to growing <strong>${infName}</strong> is an hour that keeps earning after you stop working.`;
+    } else if(sortedByDph.length >= 2){
+      const best = sortedByDph[0];
+      const worst = sortedByDph[sortedByDph.length-1];
+      const bestName = best.s.name || STREAM_TYPES[best.s.type].label;
+      const worstName = worst.s.name || STREAM_TYPES[worst.s.type].label;
+      const diff = Math.round(best.dolPerHr - worst.dolPerHr);
+      if(diff > 50){
+        compEl.style.display = 'block';
+        $('comparisonText').innerHTML = `💡 <strong>${bestName}</strong> earns you <strong>$${Math.round(best.dolPerHr)}/hr</strong> of your time. <strong>${worstName}</strong> earns you <strong>$${Math.round(worst.dolPerHr)}/hr</strong>. Every hour you shift toward <strong>${bestName}</strong> is worth <strong>$${diff} more</strong> to you than the same hour spent on <strong>${worstName}</strong>.`;
+      }
+    }
+  }
+}
+
+function fmtNum(n){ return isFinite(n) ? Number(n).toLocaleString('en-US', {maximumFractionDigits:0}) : '0'; }
+
+// Expense slider
+$('expPct').addEventListener('input', recalc);
+
+// Goal inputs
+$('goalAmt').addEventListener('input', recalc);
+document.querySelectorAll('input[name="goalType"]').forEach(r=>r.addEventListener('change',recalc));
+
+// Add stream
+$('addStreamBtn').addEventListener('click', createStream);
+
+// Print
+$('printBtn').addEventListener('click', () => {
+  const lines = [];
+  lines.push('MILLION DOLLAR ROADMAP — BrainTrust Member Resource');
+  lines.push('');
+  const goalAmt = parseFloat($('goalAmt').value)||0;
+  const goalType = document.querySelector('input[name="goalType"]:checked')?.value||'revenue';
+  const globalExp = parseFloat($('expPct').value)||25;
+  if(goalAmt>0) lines.push(`Goal: ${fmtM(goalAmt)} (${goalType})`);
+  lines.push('');
+  let totalRev=0,totalProfit=0,totalHrs=0;
+  streams.forEach(s=>{
+    const r=calcStream(s,globalExp);
+    totalRev+=r.rev; totalProfit+=r.profit; totalHrs+=r.hrs;
+    const name=s.name||STREAM_TYPES[s.type].label;
+    lines.push(`${name} [${STREAM_TYPES[s.type].label}]`);
+    lines.push(`  Revenue: ${fmtM(r.rev)}  |  Profit: ${fmtM(r.profit)}  |  Hours/yr: ${fmtH(r.hrs)}`);
+  });
+  lines.push('');
+  lines.push(`TOTAL REVENUE: ${fmtM(totalRev)}`);
+  lines.push(`TOTAL PROFIT: ${fmtM(totalProfit)}`);
+  lines.push(`TOTAL HOURS/YR: ${fmtH(totalHrs)}`);
+  $('printSummary').innerHTML = '<pre style="font-family:monospace;font-size:13px;white-space:pre-wrap">'+lines.join('\n')+'</pre>';
+  window.print();
+});
+
+// Email
+$('emailBtn').addEventListener('click', () => {
+  const goalAmt = parseFloat($('goalAmt').value)||0;
+  const globalExp = parseFloat($('expPct').value)||25;
+  const lines = ['MILLION DOLLAR ROADMAP — BrainTrust Member Resource',''];
+  let totalRev=0,totalProfit=0,totalHrs=0;
+  streams.forEach(s=>{
+    const r=calcStream(s,globalExp);
+    totalRev+=r.rev; totalProfit+=r.profit; totalHrs+=r.hrs;
+    const name=s.name||STREAM_TYPES[s.type].label;
+    lines.push(`${name}: Revenue ${fmtM(r.rev)} | Profit ${fmtM(r.profit)} | ${fmtH(r.hrs)}`);
+  });
+  lines.push('');
+  lines.push(`Total Revenue: ${fmtM(totalRev)}`);
+  lines.push(`Total Profit: ${fmtM(totalProfit)}`);
+  lines.push(`Total Hours/Year: ${fmtH(totalHrs)}`);
+  if(goalAmt>0) lines.push(`Gap to Goal: ${fmtM(Math.max(0,goalAmt-totalRev))}`);
+  const subject = encodeURIComponent('My Million Dollar Roadmap — BrainTrust');
+  const body = encodeURIComponent(lines.join('\n'));
+  window.location.href = `mailto:?subject=${subject}&body=${body}`;
+});
+
+// Reset
+$('resetBtn').addEventListener('click', ()=>{
+  streams=[]; streamCount=0;
+  $('streamCards').innerHTML='';
+  $('goalAmt').value='';
+  $('addStreamBtn').style.display='';
+  recalc();
+});
+
+// Start with 2 streams open
+createStream();
+createStream();
+recalc();
+</script>
+</body>
+</html>
